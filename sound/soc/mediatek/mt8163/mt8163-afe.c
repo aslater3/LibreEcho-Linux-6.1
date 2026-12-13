@@ -843,6 +843,7 @@ static int mt8163_pcm_hw_params(struct snd_soc_component *component,
 {
 	struct mt8163_afe *afe = snd_soc_component_get_drvdata(component);
 	size_t bytes = params_buffer_bytes(params);
+	int ret;
 
 	if (params_rate(params) != MT8163_PCM_RATE ||
 	    params_channels(params) < 1 || params_channels(params) > 2 ||
@@ -856,7 +857,9 @@ static int mt8163_pcm_hw_params(struct snd_soc_component *component,
 	substream->runtime->dma_area = (void *)afe->sram;
 	substream->runtime->dma_addr = afe->sram_phys;
 	substream->runtime->dma_bytes = bytes;
-	regmap_write(afe->regmap, AFE_DL1_BASE, (u32)afe->sram_phys);
+	ret = regmap_write(afe->regmap, AFE_DL1_BASE, (u32)afe->sram_phys);
+	if (ret)
+		return ret;
 	return regmap_write(afe->regmap, AFE_DL1_END,
 			    (u32)(afe->sram_phys + bytes - 1));
 }
